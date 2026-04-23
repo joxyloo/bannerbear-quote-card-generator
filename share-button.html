@@ -1,0 +1,25 @@
+<!-- Floating share button — positioned via JS -->
+<button id="share-quote-btn">Share as quote card</button>
+
+<!-- Modal backdrop -->
+<div id="modal-backdrop">
+  <div id="modal">
+    <button id="modal-close">&#x2715;</button>
+    <h3>Your quote card is ready</h3>
+
+    <!-- Bannerbear-generated image (shown when API returns a real URL) -->
+    <img id="card-img" alt="Generated quote card" />
+
+    <!-- Fallback CSS card (shown when no image URL is returned) -->
+    <div id="card-preview">
+      <div id="card-quote-mark">"</div>
+      <p id="card-text"></p>
+      <p id="card-source">yourblog.com</p>
+    </div>
+
+    <div class="modal-actions">
+      <button id="btn-copy">Copy image link</button>
+      <button class="btn-primary" id="btn-share">Share on X (Twitter)</button>
+    </div>
+  </div>
+</div>

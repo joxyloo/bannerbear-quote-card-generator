@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sample Article — Quote Card Demo</title>
+  <style>
+    /* Page layout */
+    body {
+      font-family: Georgia, serif;
+      max-width: 680px;
+      margin: 60px auto;
+      padding: 0 24px;
+      line-height: 1.8;
+      color: #1a1a1a;
+      background: #fafaf8;
+    }
+
+    h1 { font-size: 28px; line-height: 1.3; margin-bottom: 8px; }
+    .meta { font-size: 13px; color: #888; font-family: sans-serif; margin-bottom: 32px; }
+    h2 { font-size: 20px; margin-top: 40px; }
+    p { margin-bottom: 18px; font-size: 17px; }
+
+    /* Hint bar */
+    .hint {
+      background: #f0f0ee;
+      border-left: 3px solid #e85d2f;
+      padding: 10px 14px;
+      font-family: sans-serif;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 36px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Floating share button */
+    #share-quote-btn {
+      display: none;
+      position: absolute;
+      z-index: 100;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-family: sans-serif;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    #share-quote-btn:hover { background: #333; }
+
+    /* Modal backdrop */
+    #modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    #modal-backdrop.open { display: flex; }
+
+    /* Modal */
+    #modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      width: 400px;
+      max-width: 90vw;
+      font-family: sans-serif;
+      position: relative;
+    }
+    #modal h3 { font-size: 15px; margin: 0 0 16px; font-weight: 600; }
+
+    /* Bannerbear-generated image */
+    #card-img {
+      display: none;
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* Fallback CSS card preview (shown when no image URL is returned) */
+    #card-preview {
+      background: #111;
+      border-radius: 8px;
+      padding: 28px 24px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    #card-preview::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: #e85d2f;
+    }
+    #card-quote-mark {
+      font-size: 48px;
+      color: rgba(255,255,255,0.15);
+      font-family: Georgia, serif;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    #card-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #fff;
+      font-style: italic;
+      font-family: Georgia, serif;
+      margin: 0 0 14px;
+    }
+    #card-source {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      font-family: sans-serif;
+      margin: 0;
+    }
+
+    /* Modal actions */
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: sans-serif;
+      cursor: pointer;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    .modal-actions button:hover { background: #f5f5f5; }
+    .modal-actions .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+    .modal-actions .btn-primary:hover { background: #333; }
+
+    #modal-close {
+      position: absolute;
+      top: 12px; right: 14px;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #aaa;
+    }
+
+    /* Generating state */
+    #share-quote-btn.loading { background: #555; cursor: default; }
+  </style>
+</head>
+<body>
+
+  <p class="hint">
+    💡 Highlight any text in this article, then click the button that appears to generate a quote card.
+  </p>
+
+  <h1>How to Automatically Create Eye-Catching Images for Your App's Link Sharing Using Bannerbear (Node.js)</h1>
+  <p class="meta">By Josephine Loo · April 2026 · 8 min read</p>
+
+  <p>According to a market survey, 92% of online consumers trust recommendations and suggestions from friends and family more than any other form of marketing. Mobile apps often feature a “share” function, allowing users to easily share content, products, services, promotions, or events, thereby increasing visibility.
+
+Attaching an eye-catching image with the link can make it more engaging and greatly improve click-through rates. In this tutorial, we'll show you how to build a backend service using Bannerbear, an image auto-generation tool, to automatically create custom images whenever users share a link from your app with friends and family.</p>
+
+  <h2>What is Bannerbear?</h2>
+
+  <p>Bannerbear is a tool that allows you to automatically generate custom images, videos, and more from templates. It offers APIs and libraries in various popular programming languages, such as Nodes.js, Ruby, and PHP, making integrating image generation and other media manipulation functionalities into your application/project effortless.
+
+To automatically generate images or videos, you need to create a design template that serves as the blueprint for creating the images and videos in Bannerbear. A design template can consist of:</p>
+  <p>The whole interaction takes just a couple of seconds. Design your template once in Bannerbear's editor, then call the API with dynamic values to produce a unique, on-brand image every time.</p>
+
+  <!-- Floating share button — positioned absolutely via JS -->
+  <button id="share-quote-btn">Share as quote card</button>
+
+  <!-- Modal backdrop -->
+  <div id="modal-backdrop">
+    <div id="modal">
+      <button id="modal-close">&#x2715;</button>
+      <h3>Your quote card is ready</h3>
+
+      <!-- Bannerbear-generated image (shown when API returns a real URL) -->
+      <img id="card-img" alt="Generated quote card" />
+
+      <!-- Fallback CSS card (shown when no image URL is returned) -->
+      <div id="card-preview">
+        <div id="card-quote-mark">"</div>
+        <p id="card-text"></p>
+        <p id="card-source">yourblog.com</p>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-copy">Copy image link</button>
+        <button class="btn-primary" id="btn-share">Share on X (Twitter)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const shareBtn    = document.getElementById('share-quote-btn');
+    const backdrop    = document.getElementById('modal-backdrop');
+    const modalClose  = document.getElementById('modal-close');
+    const cardImg     = document.getElementById('card-img');
+    const cardPreview = document.getElementById('card-preview');
+    const cardText    = document.getElementById('card-text');
+    const btnCopy     = document.getElementById('btn-copy');
+    const btnShare    = document.getElementById('btn-share');
+
+    // Replace with your real backend URL when going live
+    const API_ENDPOINT = 'http://localhost:3000/generate-quote-card';
+    const BLOG_URL     = 'https://yourblog.com';
+
+    let currentQuote = '';
+
+    // Show the floating button whenever the user selects text
+    document.addEventListener('mouseup', (e) => {
+      if (e.target.closest('#share-quote-btn') || e.target.closest('#modal-backdrop')) return;
+
+      setTimeout(() => {
+        const sel  = window.getSelection();
+        const text = sel ? sel.toString().trim() : '';
+
+        if (text.length > 10) {
+          const range = sel.getRangeAt(0);
+          const rect  = range.getBoundingClientRect();
+
+          // Position the button just above the selected text
+          shareBtn.style.top  = (rect.top  + window.scrollY - 44) + 'px';
+          shareBtn.style.left = (rect.left + rect.width / 2 - shareBtn.offsetWidth / 2) + 'px';
+          shareBtn.style.display = 'block';
+          shareBtn.dataset.quote  = text;
+        } else {
+          shareBtn.style.display = 'none';
+        }
+      }, 10);
+    });
+
+    // Hide the button when clicking elsewhere
+    document.addEventListener('mousedown', (e) => {
+      if (!e.target.closest('#share-quote-btn') && !e.target.closest('#modal-backdrop')) {
+        shareBtn.style.display = 'none';
+      }
+    });
+
+    // Handle the share button click
+    shareBtn.addEventListener('click', async () => {
+      currentQuote = shareBtn.dataset.quote || '';
+      shareBtn.classList.add('loading');
+      shareBtn.textContent = 'Generating...';
+      shareBtn.disabled = true;
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            quoteText:   currentQuote,
+            quoteSource: document.title,
+          }),
+        });
+        const data = await response.json();
+        const imageUrl = data.imageUrl;
+
+        // Show the image from Bannerbear if we got a URL; fall back to the CSS card
+        if (imageUrl) {
+          cardImg.src = imageUrl;
+          cardImg.style.display = 'block';
+          cardPreview.style.display = 'none';
+        } else {
+          const displayQuote = currentQuote.length > 180
+            ? currentQuote.slice(0, 180) + '…'
+            : currentQuote;
+          cardText.textContent = displayQuote;
+          cardImg.style.display = 'none';
+          cardPreview.style.display = 'block';
+        }
+
+        shareBtn.style.display = 'none';
+        backdrop.classList.add('open');
+
+        // Wire up the share buttons with the real image URL
+        btnShare.onclick = () => {
+          const tweet = encodeURIComponent(`"${currentQuote}"\n\n${BLOG_URL}`);
+          window.open(`https://twitter.com/intent/tweet?text=${tweet}`, '_blank');
+        };
+
+        btnCopy.onclick = () => {
+          navigator.clipboard.writeText(imageUrl).then(() => {
+            btnCopy.textContent = 'Copied!';
+            setTimeout(() => { btnCopy.textContent = 'Copy image link'; }, 2000);
+          });
+        };
+
+      } catch (err) {
+        console.error('Error generating quote card:', err);
+        alert('Something went wrong. Please try again!');
+      } finally {
+        shareBtn.classList.remove('loading');
+        shareBtn.textContent = 'Share as quote card';
+        shareBtn.disabled = false;
+      }
+    });
+
+    // Close the modal
+    modalClose.addEventListener('click', () => backdrop.classList.remove('open'));
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+  </script>
+
+</body>
+</html>
